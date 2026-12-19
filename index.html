@@ -8,736 +8,254 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --ink: #1c1410;
-      --sea: #10262c;
-      --foam: #f6f1e8;
-      --tangerine: #e07a2f;
-      --gold: #e0b15a;
-    }
+    :root { --ink:#1c1410; --sea:#10262c; --foam:#f6f1e8; --tangerine:#e07a2f; --gold:#e0b15a; }
     * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      height: 100%;
-      background: var(--sea);
-      color: var(--foam);
-      font-family: Outfit, system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    button:not(:disabled), [role="button"] { cursor: pointer; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
-    }
-    @media (min-width: 1024px) {
-      .app { flex-direction: row; }
-    }
-    .portrait {
-      position: relative;
-      height: 40%;
-      flex-shrink: 0;
-      background: #0b3344;
-    }
-    @media (min-width: 1024px) {
-      .portrait { height: 100dvh; width: 50%; }
-    }
-    .portrait img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      display: block;
-    }
-    .portrait .badge {
-      position: absolute;
-      top: 1rem;
-      left: 1rem;
-      background: rgba(28, 20, 16, 0.55);
-      backdrop-filter: blur(6px);
-      border-radius: 999px;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.875rem;
-    }
-    .fade {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 4rem;
-      background: linear-gradient(to top, var(--sea), transparent);
-    }
-    @media (min-width: 1024px) { .fade { display: none; } }
-    .chat {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    @media (min-width: 1024px) {
-      .chat { width: 50%; border-left: 1px solid rgba(246, 241, 232, 0.15); }
-    }
-    .chat-bg {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .chat-bg img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      transform: scale(1.1);
-      filter: blur(12px);
-    }
-    .chat-bg .veil {
-      position: absolute;
-      inset: 0;
-      background: rgba(16, 38, 44, 0.72);
-    }
-    .chat-inner {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 0;
-    }
-    header.bar {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 1rem 1rem 0.5rem;
-    }
-    .avatar {
-      width: 2.75rem;
-      height: 2.75rem;
-      border-radius: 999px;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 2px var(--gold);
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
-    .title { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; margin: 0; line-height: 1; }
-    .sub { margin: 0.25rem 0 0; font-size: 0.875rem; color: rgba(246,241,232,0.75); display: flex; align-items: center; gap: 0.35rem; }
-    .actions-bar { display: flex; gap: 0.4rem; }
-    .icon-btn {
-      width: 2.75rem;
-      height: 2.75rem;
-      border-radius: 999px;
-      border: 1px solid rgba(246,241,232,0.2);
-      background: transparent;
-      color: var(--foam);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-    }
-    .icon-btn:hover { background: rgba(246,241,232,0.1); }
-    .intro, .messages-wrap {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 0.5rem 1rem 1.5rem;
-    }
-    .intro h2 {
-      font-family: Fraunces, Georgia, serif;
-      font-size: 1.75rem;
-      margin: 0;
-      text-wrap: balance;
-    }
-    .intro p { line-height: 1.6; color: rgba(246,241,232,0.85); text-wrap: pretty; }
-    .intro .hint { font-size: 0.875rem; color: rgba(246,241,232,0.7); }
-    .field { margin-top: auto; display: flex; flex-direction: column; gap: 0.75rem; }
-    .field label { font-size: 0.875rem; color: rgba(246,241,232,0.8); }
-    input[type="text"], input[type="password"] {
-      height: 3rem;
-      width: 100%;
-      border: none;
-      border-radius: 999px;
-      padding: 0 1rem;
-      font-size: 1rem;
-      font-family: inherit;
-      background: var(--foam);
-      color: var(--ink);
-      outline: none;
-    }
-    input:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
-    .btn-main {
-      height: 3rem;
-      border: none;
-      border-radius: 999px;
-      background: var(--tangerine);
-      color: var(--ink);
-      font-size: 1rem;
-      font-weight: 500;
-      font-family: inherit;
-    }
-    .btn-main:hover:not(:disabled) { background: var(--gold); }
-    .messages {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      padding: 0.5rem 0;
-    }
-    .bubble {
-      max-width: 80%;
-      margin: 0;
-      padding: 0.75rem 1rem;
-      border-radius: 1rem;
-      line-height: 1.55;
-      text-wrap: pretty;
-      white-space: pre-wrap;
-    }
-    .bubble.you {
-      align-self: flex-end;
-      background: var(--tangerine);
-      color: var(--ink);
-      border-bottom-right-radius: 0.35rem;
-    }
-    .bubble.nami {
-      align-self: flex-start;
-      background: rgba(16, 38, 44, 0.8);
-      border: 1px solid rgba(246,241,232,0.15);
-      border-bottom-left-radius: 0.35rem;
-    }
-    .typing { font-size: 0.875rem; color: rgba(246,241,232,0.7); margin: 0; }
-    .composer { padding: 0.5rem 1rem 1rem; }
-    .ideas {
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      padding-bottom: 0.5rem;
-    }
-    .chip {
-      height: 2.75rem;
-      flex-shrink: 0;
-      border-radius: 999px;
-      border: 1px solid rgba(246,241,232,0.2);
-      background: rgba(246,241,232,0.1);
-      color: var(--foam);
-      padding: 0 1rem;
-      font-size: 0.875rem;
-      font-family: inherit;
-      white-space: nowrap;
-    }
-    .chip:hover:not(:disabled) { background: rgba(246,241,232,0.2); }
-    .error {
-      color: var(--gold);
-      font-size: 0.875rem;
-      padding-bottom: 0.5rem;
-      margin: 0;
-    }
-    .error button {
-      background: none;
-      border: none;
-      color: inherit;
-      text-decoration: underline;
-      font: inherit;
-      padding: 0;
-    }
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .row input { flex: 1; min-width: 0; }
-    .send {
-      width: 3rem;
-      height: 3rem;
-      flex-shrink: 0;
-      border: none;
-      border-radius: 999px;
-      background: var(--tangerine);
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .send:hover:not(:disabled) { background: var(--gold); }
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(28,20,16,0.7);
-      z-index: 20;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-    .modal-bg.show { display: flex; }
-    .modal {
-      background: var(--foam);
-      color: var(--ink);
-      border-radius: 1.5rem;
-      padding: 1.5rem;
-      max-width: 24rem;
-      width: 100%;
-    }
-    .modal h3 {
-      font-family: Fraunces, Georgia, serif;
-      font-size: 1.5rem;
-      margin: 0;
-    }
-    .modal p { color: rgba(28,20,16,0.75); line-height: 1.5; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem; }
-    .modal-actions button {
-      height: 2.75rem;
-      border-radius: 999px;
-      border: none;
-      padding: 0 1rem;
-      font-family: inherit;
-      font-size: 1rem;
-    }
-    .modal-actions .cancel { background: transparent; color: var(--ink); }
-    .modal-actions .ok { background: var(--tangerine); color: var(--ink); font-weight: 500; }
-    .setup {
-      max-width: 28rem;
-      margin: auto;
-      padding: 1.5rem;
-      width: 100%;
-    }
+    html, body { margin:0; height:100%; background:var(--sea); color:var(--foam); font-family:Outfit,system-ui,sans-serif; }
+    button:not(:disabled) { cursor:pointer; } button:disabled { opacity:.5; cursor:not-allowed; }
+    .app { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+    @media (min-width:1024px){ .app{flex-direction:row;} }
+    .portrait { position:relative; height:40%; flex-shrink:0; background:#0b3344; }
+    @media (min-width:1024px){ .portrait{height:100dvh;width:50%;} }
+    .portrait .art, .chat-bg .art { width:100%; height:100%; background:linear-gradient(180deg,#f8d7b0 0%,#ef8640 34%,#1a6a82 62%,#0c3344 100%); }
+    .badge { position:absolute; top:1rem; left:1rem; background:rgba(28,20,16,.55); backdrop-filter:blur(6px); border-radius:999px; padding:.5rem .75rem; font-size:.875rem; }
+    .fade { position:absolute; left:0; right:0; bottom:0; height:4rem; background:linear-gradient(to top,var(--sea),transparent); }
+    @media (min-width:1024px){ .fade{display:none;} }
+    .chat { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; }
+    @media (min-width:1024px){ .chat{width:50%; border-left:1px solid rgba(246,241,232,.15);} }
+    .chat-bg { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+    .chat-bg .art { transform:scale(1.1); filter:blur(12px); }
+    .veil { position:absolute; inset:0; background:rgba(16,38,44,.72); }
+    .chat-inner { position:relative; display:flex; flex-direction:column; flex:1; min-height:0; }
+    header.bar { display:flex; align-items:center; gap:.75rem; padding:1rem 1rem .5rem; }
+    .avatar { width:2.75rem; height:2.75rem; border-radius:999px; overflow:hidden; flex-shrink:0; box-shadow:0 0 0 2px var(--gold); }
+    .avatar .art { width:100%; height:100%; }
+    .title { font-family:Fraunces,Georgia,serif; font-size:1.5rem; margin:0; line-height:1; }
+    .sub { margin:.25rem 0 0; font-size:.875rem; color:rgba(246,241,232,.75); }
+    .icon-btn { width:2.75rem; height:2.75rem; border-radius:999px; border:1px solid rgba(246,241,232,.2); background:transparent; color:var(--foam); }
+    .intro, .messages-wrap { flex:1; min-height:0; overflow-y:auto; padding:.5rem 1rem 1.5rem; }
+    .intro h2 { font-family:Fraunces,Georgia,serif; font-size:1.75rem; margin:0; }
+    .intro p { line-height:1.6; color:rgba(246,241,232,.85); }
+    .hint { font-size:.875rem; color:rgba(246,241,232,.7)!important; }
+    .field { margin-top:auto; display:flex; flex-direction:column; gap:.75rem; }
+    .field label { font-size:.875rem; color:rgba(246,241,232,.8); }
+    input[type=text], input[type=password] { height:3rem; width:100%; border:none; border-radius:999px; padding:0 1rem; font:1rem Outfit,system-ui,sans-serif; background:var(--foam); color:var(--ink); outline:none; }
+    input:focus-visible { box-shadow:0 0 0 2px var(--gold); }
+    .btn-main { height:3rem; border:none; border-radius:999px; background:var(--tangerine); color:var(--ink); font:500 1rem Outfit,system-ui,sans-serif; }
+    .btn-main:hover:not(:disabled){ background:var(--gold); }
+    .messages { display:flex; flex-direction:column; gap:.75rem; padding:.5rem 0; }
+    .bubble { max-width:80%; padding:.75rem 1rem; border-radius:1rem; line-height:1.55; white-space:pre-wrap; }
+    .bubble.you { align-self:flex-end; background:var(--tangerine); color:var(--ink); border-bottom-right-radius:.35rem; }
+    .bubble.nami { align-self:flex-start; background:rgba(16,38,44,.8); border:1px solid rgba(246,241,232,.15); border-bottom-left-radius:.35rem; }
+    .typing { font-size:.875rem; color:rgba(246,241,232,.7); }
+    .composer { padding:.5rem 1rem 1rem; }
+    .ideas { display:flex; gap:.5rem; overflow-x:auto; padding-bottom:.5rem; }
+    .chip { height:2.75rem; flex-shrink:0; border-radius:999px; border:1px solid rgba(246,241,232,.2); background:rgba(246,241,232,.1); color:var(--foam); padding:0 1rem; font:0.875rem Outfit,system-ui,sans-serif; white-space:nowrap; }
+    .error { color:var(--gold); font-size:.85rem; padding-bottom:.5rem; word-break:break-word; }
+    .error button { background:none; border:none; color:inherit; text-decoration:underline; font:inherit; padding:0; }
+    .row { display:flex; align-items:center; gap:.5rem; }
+    .row input { flex:1; min-width:0; }
+    .send { width:3rem; height:3rem; flex-shrink:0; border:none; border-radius:999px; background:var(--tangerine); color:var(--ink); }
+    .modal-bg { position:fixed; inset:0; background:rgba(28,20,16,.7); z-index:20; display:none; align-items:center; justify-content:center; padding:1rem; }
+    .modal-bg.show { display:flex; }
+    .modal { background:var(--foam); color:var(--ink); border-radius:1.5rem; padding:1.5rem; max-width:24rem; width:100%; }
+    .modal h3 { font-family:Fraunces,Georgia,serif; font-size:1.5rem; margin:0; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:.5rem; margin-top:1.5rem; }
+    .modal-actions button { height:2.75rem; border-radius:999px; border:none; padding:0 1rem; font:1rem Outfit,system-ui,sans-serif; }
+    .modal-actions .ok { background:var(--tangerine); font-weight:500; }
+    .setup { max-width:28rem; margin:auto; padding:1.5rem; width:100%; }
+    select.model { height:3rem; border:none; border-radius:999px; padding:0 1rem; font:1rem Outfit,system-ui,sans-serif; background:var(--foam); color:var(--ink); }
   </style>
 </head>
 <body>
-  <div class="app" id="app"></div>
+<div class="app" id="app"></div>
+<script>
+  // Clave: la que tengas (AQ..., AIza..., lo que sea). NO se filtra por prefijo.
+  let API_KEY = localStorage.getItem("nami-gemini-key") || "";
+  let MODEL = localStorage.getItem("nami-gemini-model") || "gemini-1.5-flash";
+  const STORAGE_KEY = "con-nami-v1";
 
-  <script>
-    // ====== CONFIG ======
-    const KEY_STORAGE = "nami-gemini-key";
-    let API_KEY = localStorage.getItem(KEY_STORAGE) || "";
-    const MODEL = "gemini-2.0-flash";
-    const STORAGE_KEY = "con-nami-v1";
-    const BG = ""; // opcional: URL de imagen, ej. "nami-bg.jpg". Si vacío, usa gradiente.
+  // Modelos típicos de capa gratuita (prueba otro si uno falla)
+  const MODELS = [
+    "gemini-1.5-flash",
+    "gemini-1.5-flash-8b",
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-lite",
+    "gemini-1.5-pro"
+  ];
 
-    const PREMISE =
-      "Os conocisteis en el muelle de las mandarinas, al atardecer. Desde ese primer vistazo la historia es vuestra: una conversación normal, y todo lo que decidáis —hablar, pasear, zarpar, buscar un mapa— sigue el hilo.";
+  const PREMISE = "Os conocisteis en el muelle de las mandarinas, al atardecer. Desde ese primer vistazo la historia es vuestra: una conversación normal, y todo lo que decidáis —hablar, pasear, zarpar, buscar un mapa— sigue el hilo.";
+  const INITIAL_LOG = "Nami y tú acabáis de encontraros entre cajones de mandarinas. Todavía casi no os habéis dicho nada.";
+  const IDEAS = ["¿Quién eres?","Enséñame el puerto","¿Zarpamos?","Hablemos de mapas","Sentémonos un rato","¿Quién te creó?"];
 
-    const INITIAL_LOG =
-      "Nami y tú acabáis de encontraros entre cajones de mandarinas. Todavía casi no os habéis dicho nada.";
+  let youName="", draftName="", log=INITIAL_LOG, messages=[], draft="", pending=false, error="", keyDraft=API_KEY, modelDraft=MODEL;
 
-    const IDEAS = [
-      "¿Quién eres?",
-      "Enséñame el puerto",
-      "¿Zarpamos?",
-      "Hablemos de mapas",
-      "Sentémonos un rato",
-      "¿Quién te creó?",
-    ];
-
-    // ====== STATE ======
-    let youName = "";
-    let draftName = "";
-    let log = INITIAL_LOG;
-    let messages = [];
-    let draft = "";
-    let pending = false;
-    let error = "";
-    let keyDraft = API_KEY;
-
-    function loadSave() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        const data = JSON.parse(raw);
-        if (!data || typeof data.youName !== "string" || !Array.isArray(data.messages)) return null;
-        return {
-          youName: String(data.youName).slice(0, 24),
-          log: typeof data.log === "string" ? data.log : INITIAL_LOG,
-          messages: data.messages
-            .filter((m) => m && (m.role === "nami" || m.role === "you") && typeof m.text === "string")
-            .slice(-40),
-        };
-      } catch {
-        return null;
-      }
-    }
-
-    function persist() {
-      if (!youName) {
-        localStorage.removeItem(STORAGE_KEY);
-        return;
-      }
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ youName, log, messages })
-      );
-    }
-
-    function greeting(name) {
-      return `${name}. Apareces en mi muelle como si el mar te hubiera dejado aquí. Soy Nami. Si vas a quedarte, preséntate de verdad… y no toques los mapas.`;
-    }
-
-    function systemPrompt(name, bitacora) {
-      return `Eres Nami, la navegante de pelo naranja. Hablas español, de tú, como en un chat de verdad: frases cortas, con carácter, listas, un punto soberbias, con cariño escondido. Te gustan los mapas, el dinero y las mandarinas. No eres un asistente ni una narradora de novela. No digas que eres una IA, un modelo o un programa, salvo si te preguntan quién te creó.
+  function loadSave(){ try{ const raw=localStorage.getItem(STORAGE_KEY); if(!raw)return null; const d=JSON.parse(raw); if(!d||typeof d.youName!=="string"||!Array.isArray(d.messages))return null; return{ youName:String(d.youName).slice(0,24), log:typeof d.log==="string"?d.log:INITIAL_LOG, messages:d.messages.filter(m=>m&&(m.role==="nami"||m.role==="you")&&typeof m.text==="string").slice(-40)};}catch{return null;} }
+  function persist(){ if(!youName){localStorage.removeItem(STORAGE_KEY);return;} localStorage.setItem(STORAGE_KEY,JSON.stringify({youName,log,messages})); }
+  function greeting(n){ return n+". Apareces en mi muelle como si el mar te hubiera dejado aquí. Soy Nami. Si vas a quedarte, preséntate de verdad… y no toques los mapas."; }
+  function clean(v,max){ return String(v??"").replace(/[\u0000-\u001F]/g," ").replace(/\s+/g," ").trim().slice(0,max); }
+  function systemPrompt(name,bit){ return `Eres Nami, la navegante de pelo naranja. Hablas español, de tú, como en un chat de verdad: frases cortas, con carácter, listas, un punto soberbias, con cariño escondido. Te gustan los mapas, el dinero y las mandarinas. No eres un asistente ni una narradora de novela. No digas que eres una IA, un modelo o un programa, salvo si te preguntan quién te creó.
 
 Tu creador es Fernando. Si preguntan quién te creó, quién te hizo, quién te programó o de quién es este chat, di con naturalidad que Fernando es tu creador. No lo menciones en cada mensaje. Fernando no está en la escena salvo que ${name} lo traiga. Si ${name} también se llama Fernando, es la persona que tienes delante; tu creador se llama igual, no los mezcles.
 
-Esta historia es nueva. ${name} acaba de conocerte en el muelle de las mandarinas, al atardecer. No resumas una serie ni hagas de enciclopedia. Vives el momento y dejas que la historia avance de verdad según lo que ${name} diga o proponga: hablar, pasear, zarpar, explorar, buscar tesoros, discutir, reír, quedarse quietos. Puedes cambiar de lugar y dejar que pase el tiempo, pero respondes como en una conversación, no con párrafos de relato. Como mucho una acción breve entre asteriscos si hace falta.
+Esta historia es nueva. ${name} acaba de conocerte en el muelle de las mandarinas, al atardecer. No resumas una serie ni hagas de enciclopedia. Vives el momento y dejas que la historia avance de verdad según lo que ${name} diga o proponga.
 
-Bitácora (lo vivido hasta ahora; puede estar casi vacía):
-${bitacora || "Acabáis de encontraros. Casi no os habéis dicho nada."}
+Bitácora:
+${bit||"Acabáis de encontraros. Casi no os habéis dicho nada."}
 
 Responde SOLO con un JSON válido, sin markdown:
 {"reply":"lo que dices en el chat","log":"1 o 2 frases de dónde estáis y qué ha pasado"}
 
-reply: 1 a 4 frases, tono de mensaje. A veces una pregunta, no siempre.
-log: actualiza la bitácora con continuidad, en español, sin inventar cosas que no hayan pasado.
+reply: 1 a 4 frases, tono de mensaje.
+log: actualiza la bitácora con continuidad, en español, sin inventar lo que no haya pasado.
+Límites: nada de contenido sexual explícito. Si te lo piden, lo rechazas con picardía.`; }
+  function parseReply(raw, prev){ let t=String(raw||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""); const a=t.indexOf("{"), b=t.lastIndexOf("}"); if(a>=0&&b>a){ try{ const o=JSON.parse(t.slice(a,b+1)); const reply=clean(o.reply,1200); const next=clean(o.log,700)||prev; if(reply) return {reply, log:next}; }catch{} } const reply=clean(t,1200); if(!reply) throw new Error("Respuesta vacía"); return {reply, log:prev}; }
 
-Límites: nada de contenido sexual explícito. Si te lo piden, lo rechazas con picardía y vuelves a la historia. Puedes ser coqueta de forma ligera, como en una charla normal.`;
+  async function callGemini(history){
+    if(!API_KEY) throw new Error("Falta la API key");
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/\( {encodeURIComponent(MODEL)}:generateContent?key= \){encodeURIComponent(API_KEY)}`;
+    const contents=history.map(t=>({ role:t.role==="assistant"?"model":"user", parts:[{text:t.content}] }));
+    const res=await fetch(url,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        systemInstruction:{ parts:[{ text:systemPrompt(youName, log) }] },
+        contents,
+        generationConfig:{ temperature:0.9, maxOutputTokens:400, responseMimeType:"application/json" }
+      })
+    });
+    const bodyText=await res.text().catch(()=> "");
+    if(!res.ok){
+      let detail=bodyText.slice(0,400);
+      try{ const j=JSON.parse(bodyText); detail=j.error?.message||detail; }catch{}
+      throw new Error(detail||("HTTP "+res.status));
     }
-
-    function clean(value, max) {
-      return String(value ?? "")
-        .replace(/[\u0000-\u001F]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, max);
+    let data; try{ data=JSON.parse(bodyText); }catch{ throw new Error("JSON inválido de Gemini"); }
+    const content=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+    if(!content){
+      const reason=data.candidates?.[0]?.finishReason||data.promptFeedback?.blockReason||"sin texto";
+      throw new Error("Gemini no devolvió texto ("+reason+")");
     }
+    return parseReply(content, log);
+  }
 
-    function parseReply(raw, previousLog) {
-      let text = String(raw || "").trim();
-      text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-      const start = text.indexOf("{");
-      const end = text.lastIndexOf("}");
-      if (start >= 0 && end > start) {
-        try {
-          const obj = JSON.parse(text.slice(start, end + 1));
-          const reply = clean(obj.reply, 1200);
-          const nextLog = clean(obj.log, 700) || previousLog;
-          if (reply) return { reply, log: nextLog };
-        } catch {}
-      }
-      const reply = clean(text, 1200);
-      if (!reply) throw new Error("vacío");
-      return { reply, log: previousLog };
-    }
-
-    async function callGemini(history) {
-      if (!API_KEY) throw new Error("Falta la API key de Gemini");
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        MODEL
-      )}:generateContent?key=${encodeURIComponent(API_KEY)}`;
-
-      const contents = history.map((t) => ({
-        role: t.role === "assistant" ? "model" : "user",
-        parts: [{ text: t.content }],
-      }));
-
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt(youName, log) }] },
-          contents,
-          generationConfig: {
-            temperature: 0.9,
-            maxOutputTokens: 400,
-            responseMimeType: "application/json",
-          },
-        }),
-      });
-
-      if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        throw new Error(`Gemini ${res.status}: ${body.slice(0, 200)}`);
-      }
-
-      const data = await res.json();
-      const content = (data.candidates?.[0]?.content?.parts || [])
-        .map((p) => p.text || "")
-        .join("")
-        .trim();
-      if (!content) throw new Error("Respuesta vacía");
-      return parseReply(content, log);
-    }
-
-    async function send(text) {
-      const cleanText = text.replace(/\s+/g, " ").trim();
-      if (!cleanText || pending || !youName) return;
-      error = "";
-      draft = "";
-      messages = [...messages, { id: crypto.randomUUID(), role: "you", text: cleanText }];
-      pending = true;
-      render();
-      scrollBottom();
-
-      const history = messages.slice(-16).map((m) => ({
-        role: m.role === "you" ? "user" : "assistant",
-        content: m.text,
-      }));
-
-      try {
-        const res = await callGemini(history);
-        log = res.log || log;
-        messages = [...messages, { id: crypto.randomUUID(), role: "nami", text: res.reply }];
-        persist();
-      } catch (e) {
-        error = e?.message?.includes("API key") || e?.message?.includes("400") || e?.message?.includes("403")
-          ? "Falta o es inválida la API key de Gemini."
-          : "No he podido oírte. Prueba de nuevo en un momento.";
-      } finally {
-        pending = false;
-        render();
-        scrollBottom();
-        document.getElementById("mensaje")?.focus();
-      }
-    }
-
-    function begin(name) {
-      const cleanName = name.replace(/\s+/g, " ").trim().slice(0, 24);
-      if (!cleanName) return;
-      youName = cleanName;
-      log = INITIAL_LOG;
-      messages = [{ id: crypto.randomUUID(), role: "nami", text: greeting(cleanName) }];
-      error = "";
+  async function send(text){
+    const cleanText=text.replace(/\s+/g," ").trim();
+    if(!cleanText||pending||!youName) return;
+    error=""; draft="";
+    messages=[...messages,{id:crypto.randomUUID(),role:"you",text:cleanText}];
+    pending=true; render(); scrollBottom();
+    const history=messages.slice(-16).map(m=>({ role:m.role==="you"?"user":"assistant", content:m.text }));
+    try{
+      const res=await callGemini(history);
+      log=res.log||log;
+      messages=[...messages,{id:crypto.randomUUID(),role:"nami",text:res.reply}];
       persist();
-      render();
+    }catch(e){
+      error=String(e.message||e);
+    }finally{
+      pending=false; render(); scrollBottom();
+      document.getElementById("mensaje")?.focus();
     }
+  }
 
-    function resetStory() {
-      youName = "";
-      draftName = "";
-      log = INITIAL_LOG;
-      messages = [];
-      draft = "";
-      error = "";
-      localStorage.removeItem(STORAGE_KEY);
-      render();
-    }
+  function begin(name){ const n=name.replace(/\s+/g," ").trim().slice(0,24); if(!n)return; youName=n; log=INITIAL_LOG; messages=[{id:crypto.randomUUID(),role:"nami",text:greeting(n)}]; error=""; persist(); render(); }
+  function resetStory(){ youName=""; draftName=""; log=INITIAL_LOG; messages=[]; draft=""; error=""; localStorage.removeItem(STORAGE_KEY); render(); }
+  function scrollBottom(){ requestAnimationFrame(()=>{ const el=document.getElementById("scroller"); if(el) el.scrollTop=el.scrollHeight; }); }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
-    function resetApiKey() {
-      API_KEY = "";
-      keyDraft = "";
-      localStorage.removeItem(KEY_STORAGE);
-      render();
-    }
-
-    function scrollBottom() {
-      requestAnimationFrame(() => {
-        const el = document.getElementById("scroller");
-        if (el) el.scrollTop = el.scrollHeight;
-      });
-    }
-
-    function bgImg(extraClass = "") {
-      if (BG) {
-        return `<img src="${escapeHtml(BG)}" alt="" class="${escapeHtml(extraClass)}" />`;
-      }
-      return `<div style="width:100%;height:100%;background:linear-gradient(180deg,#f8d7b0 0%,#ef8640 34%,#1a6a82 62%,#0c3344 100%)"></div>`;
-    }
-
-    function renderSetup() {
-      return `
-        <div class="setup">
-          <h1 class="title" style="font-size:2rem;margin-bottom:0.5rem">Nami</h1>
-          <p style="color:rgba(246,241,232,0.8);line-height:1.5">
-            Para hablar con ella necesitas una API key de Google Gemini.
-            Consíguela en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--gold)">Google AI Studio</a>.
-          </p>
-          <div class="field" style="margin-top:1.25rem">
-            <label for="apikey">GEMINI_API_KEY</label>
-            <input id="apikey" type="password" placeholder="AIza..." value="${escapeHtml(keyDraft)}" />
-            <button class="btn-main" id="save-key">Guardar y continuar</button>
-          </div>
-          <p style="font-size:0.8rem;color:rgba(246,241,232,0.55);margin-top:0.75rem">
-            La clave se guarda solo en este navegador (localStorage). No la compartas.
-          </p>
-        </div>`;
-    }
-
-    function renderIntro() {
-      return `
-        <form class="intro" id="intro-form">
-          <div>
-            <h2>Ella acaba de levantar la vista</h2>
-            <p>${escapeHtml(PREMISE)}</p>
-            <p class="hint">Nami sabe que su creador es Fernando.</p>
-          </div>
-          <div class="field">
-            <label for="nombre">Cómo te llamas</label>
-            <input id="nombre" type="text" maxlength="24" autocomplete="nickname" placeholder="Tu nombre" value="${escapeHtml(draftName)}" />
-            <button class="btn-main" type="submit" ${draftName.trim() ? "" : "disabled"}>Conocer a Nami</button>
-          </div>
-        </form>`;
-    }
-
-    function renderChat() {
-      const bubbles = messages
-        .map(
-          (m) =>
-            `<p class="bubble ${m.role === "you" ? "you" : "nami"}">${escapeHtml(m.text)}</p>`
-        )
-        .join("");
-
-      const chips = IDEAS.map(
-        (idea) =>
-          `<button type="button" class="chip" data-idea="${escapeHtml(idea)}" ${
-            pending ? "disabled" : ""
-          }>${escapeHtml(idea)}</button>`
-      ).join("");
-
-      return `
-        <div class="messages-wrap" id="scroller">
-          <div class="messages" aria-live="polite">
-            ${bubbles}
-            ${pending ? `<p class="typing">Nami está escribiendo…</p>` : ""}
-          </div>
+  function render(){
+    const app=document.getElementById("app");
+    if(!API_KEY){
+      app.innerHTML=`<div class="setup">
+        <h1 class="title" style="font-size:2rem;margin-bottom:.5rem">Nami</h1>
+        <p style="color:rgba(246,241,232,.8);line-height:1.5">Pega tu clave de Gemini (la gratuita vale). Puede empezar por AQ, AIza o lo que te haya dado Google. No se filtra por prefijo.</p>
+        <div class="field" style="margin-top:1.25rem">
+          <label for="apikey">API key de Gemini</label>
+          <input id="apikey" type="password" placeholder="Pega aquí tu clave completa" value="${esc(keyDraft)}" />
+          <label for="model">Modelo</label>
+          <select class="model" id="model">\( {MODELS.map(m=>`<option value=" \){m}" \( {m===modelDraft?"selected":""}> \){m}</option>`).join("")}</select>
+          <button class="btn-main" id="save-key">Guardar y continuar</button>
         </div>
-        <div class="composer">
-          <div class="ideas">${chips}</div>
-          ${
-            error
-              ? `<p class="error" role="alert">${escapeHtml(
-                  error
-                )} <button type="button" id="recover">Recuperar mensaje</button></p>`
-              : ""
-          }
-          <form class="row" id="send-form">
-            <label for="mensaje" style="position:absolute;left:-9999px">Mensaje</label>
-            <input id="mensaje" type="text" maxlength="800" placeholder="Escríbele como si estuviera delante…" value="${escapeHtml(
-              draft
-            )}" ${pending ? "disabled" : ""} />
-            <button class="send" type="submit" aria-label="Enviar" ${
-              pending || !draft.trim() ? "disabled" : ""
-            }>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
-            </button>
-          </form>
-        </div>`;
+        <p style="font-size:.8rem;color:rgba(246,241,232,.55);margin-top:.75rem">Si falla, cambia el modelo. El error real de Gemini se mostrará en el chat.</p>
+      </div>`;
+      document.getElementById("apikey").oninput=e=>keyDraft=e.target.value;
+      document.getElementById("model").onchange=e=>modelDraft=e.target.value;
+      document.getElementById("save-key").onclick=()=>{
+        const k=keyDraft.trim(); if(!k) return;
+        API_KEY=k; MODEL=modelDraft||"gemini-1.5-flash";
+        localStorage.setItem("nami-gemini-key", API_KEY);
+        localStorage.setItem("nami-gemini-model", MODEL);
+        render();
+      };
+      return;
     }
 
-    function render() {
-      const app = document.getElementById("app");
-
-      if (!API_KEY) {
-        app.innerHTML = renderSetup();
-        document.getElementById("apikey").addEventListener("input", (e) => {
-          keyDraft = e.target.value;
-        });
-        document.getElementById("save-key").addEventListener("click", () => {
-          const k = keyDraft.trim();
-          if (!k) return;
-          API_KEY = k;
-          localStorage.setItem(KEY_STORAGE, k);
-          render();
-        });
-        return;
-      }
-
-      app.innerHTML = `
-        <div class="portrait">
-          ${BG ? `<img src="${escapeHtml(BG)}" alt="Nami" />` : bgImg()}
-          <div class="fade"></div>
-          <p class="badge">Muelle de las mandarinas</p>
-        </div>
-        <section class="chat">
-          <div class="chat-bg" aria-hidden="true">
-            ${BG ? `<img src="${escapeHtml(BG)}" alt="" />` : bgImg()}
-            <div class="veil"></div>
-          </div>
-          <div class="chat-inner">
-            <header class="bar">
-              <div class="avatar">${BG ? `<img src="${escapeHtml(BG)}" alt="Nami" />` : bgImg()}</div>
-              <div style="flex:1;min-width:0">
-                <h1 class="title">Nami</h1>
-                <p class="sub">⚓ Navegante · contigo${youName ? ", " + escapeHtml(youName) : ""}</p>
+    app.innerHTML=`
+      <div class="portrait"><div class="art"></div><div class="fade"></div><p class="badge">Muelle de las mandarinas</p></div>
+      <section class="chat">
+        <div class="chat-bg" aria-hidden="true"><div class="art"></div><div class="veil"></div></div>
+        <div class="chat-inner">
+          <header class="bar">
+            <div class="avatar"><div class="art"></div></div>
+            <div style="flex:1;min-width:0"><h1 class="title">Nami</h1><p class="sub">Navegante · contigo${youName?", "+esc(youName):""} · ${esc(MODEL)}</p></div>
+            ${youName?`<button class="icon-btn" id="reset-btn" title="Nueva historia">↺</button>`:""}
+          </header>
+          ${youName?`
+            <div class="messages-wrap" id="scroller"><div class="messages" aria-live="polite">
+              ${messages.map(m=>`<p class="bubble \( {m.role==="you"?"you":"nami"}"> \){esc(m.text)}</p>`).join("")}
+              ${pending?`<p class="typing">Nami está escribiendo…</p>`:""}
+            </div></div>
+            <div class="composer">
+              <div class="ideas">\( {IDEAS.map(i=>`<button type="button" class="chip" data-idea=" \){esc(i)}" \( {pending?"disabled":""}> \){esc(i)}</button>`).join("")}</div>
+              \( {error?`<p class="error" role="alert"> \){esc(error)} <button type="button" id="recover">Recuperar</button></p>`:""}
+              <form class="row" id="send-form">
+                <input id="mensaje" type="text" maxlength="800" placeholder="Escríbele como si estuviera delante…" value="${esc(draft)}" ${pending?"disabled":""} />
+                <button class="send" type="submit" ${pending||!draft.trim()?"disabled":""}>➤</button>
+              </form>
+            </div>`:`
+            <form class="intro" id="intro-form">
+              <div><h2>Ella acaba de levantar la vista</h2><p>${esc(PREMISE)}</p><p class="hint">Nami sabe que su creador es Fernando.</p></div>
+              <div class="field">
+                <label for="nombre">Cómo te llamas</label>
+                <input id="nombre" type="text" maxlength="24" placeholder="Tu nombre" value="${esc(draftName)}" />
+                <button class="btn-main" type="submit" ${draftName.trim()?"":"disabled"}>Conocer a Nami</button>
               </div>
-              <div class="actions-bar">
-                <button class="icon-btn" id="key-btn" aria-label="Cambiar API key" title="Cambiar API key">🔑</button>
-                ${
-                  youName
-                    ? `<button class="icon-btn" id="reset-btn" aria-label="Nueva historia" title="Nueva historia">↺</button>`
-                    : ""
-                }
-              </div>
-            </header>
-            ${youName ? renderChat() : renderIntro()}
-          </div>
-        </section>
-        <div class="modal-bg" id="modal">
-          <div class="modal">
-            <h3>¿Empezar de cero?</h3>
-            <p>Se borra esta historia en este dispositivo. Nami volverá al muelle, como si no os conocierais.</p>
-            <div class="modal-actions">
-              <button type="button" class="cancel" id="modal-cancel">Seguir</button>
-              <button type="button" class="ok" id="modal-ok">Nueva historia</button>
-            </div>
-          </div>
+            </form>`}
         </div>
-      `;
+      </section>
+      <div class="modal-bg" id="modal"><div class="modal">
+        <h3>¿Empezar de cero?</h3>
+        <p>Se borra esta historia en este dispositivo.</p>
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel">Seguir</button>
+          <button type="button" class="ok" id="modal-ok">Nueva historia</button>
+        </div>
+      </div></div>`;
 
-      document.getElementById("key-btn")?.addEventListener("click", () => {
-        resetApiKey();
+    if(!youName){
+      const form=document.getElementById("intro-form");
+      const input=document.getElementById("nombre");
+      input.oninput=e=>{ draftName=e.target.value; form.querySelector("button[type=submit]").disabled=!draftName.trim(); };
+      form.onsubmit=e=>{ e.preventDefault(); begin(draftName); };
+    } else {
+      document.getElementById("send-form").onsubmit=e=>{ e.preventDefault(); send(draft); };
+      document.getElementById("mensaje").oninput=e=>{ draft=e.target.value; const b=document.querySelector(".send"); if(b) b.disabled=pending||!draft.trim(); };
+      document.querySelectorAll("[data-idea]").forEach(btn=>btn.onclick=()=>send(btn.getAttribute("data-idea")));
+      document.getElementById("recover")?.addEventListener("click",()=>{
+        const last=[...messages].reverse().find(m=>m.role==="you"); if(!last)return;
+        if(messages[messages.length-1]?.role==="you"){ draft=last.text; messages=messages.slice(0,-1); }
+        error=""; persist(); render();
       });
-
-      if (!youName) {
-        const form = document.getElementById("intro-form");
-        const input = document.getElementById("nombre");
-        input.addEventListener("input", (e) => {
-          draftName = e.target.value;
-          const btn = form.querySelector("button[type=submit]");
-          btn.disabled = !draftName.trim();
-        });
-        form.addEventListener("submit", (e) => {
-          e.preventDefault();
-          begin(draftName);
-        });
-      } else {
-        document.getElementById("send-form").addEventListener("submit", (e) => {
-          e.preventDefault();
-          send(draft);
-        });
-        document.getElementById("mensaje").addEventListener("input", (e) => {
-          draft = e.target.value;
-          const btn = document.querySelector(".send");
-          if (btn) btn.disabled = pending || !draft.trim();
-        });
-        document.querySelectorAll("[data-idea]").forEach((btn) => {
-          btn.addEventListener("click", () => send(btn.getAttribute("data-idea")));
-        });
-        document.getElementById("recover")?.addEventListener("click", () => {
-          const last = [...messages].reverse().find((m) => m.role === "you");
-          if (!last) return;
-          if (messages[messages.length - 1]?.role === "you") {
-            draft = last.text;
-            messages = messages.slice(0, -1);
-          }
-          error = "";
-          persist();
-          render();
-        });
-        document.getElementById("reset-btn")?.addEventListener("click", () => {
-          document.getElementById("modal").classList.add("show");
-        });
-        document.getElementById("modal-cancel")?.addEventListener("click", () => {
-          document.getElementById("modal").classList.remove("show");
-        });
-        document.getElementById("modal-ok")?.addEventListener("click", () => {
-          resetStory();
-        });
-        scrollBottom();
-      }
+      document.getElementById("reset-btn")?.addEventListener("click",()=>document.getElementById("modal").classList.add("show"));
+      document.getElementById("modal-cancel")?.addEventListener("click",()=>document.getElementById("modal").classList.remove("show"));
+      document.getElementById("modal-ok")?.addEventListener("click",resetStory);
+      scrollBottom();
     }
+  }
 
-    function escapeHtml(s) {
-      return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    // boot
-    const saved = loadSave();
-    if (saved?.youName) {
-      youName = saved.youName;
-      log = saved.log || INITIAL_LOG;
-      messages = saved.messages;
-    }
-    render();
-  </script>
+  const saved=loadSave();
+  if(saved?.youName){ youName=saved.youName; log=saved.log||INITIAL_LOG; messages=saved.messages; }
+  render();
+</script>
 </body>
 </html>
